@@ -1,0 +1,18 @@
+# Step 3: Local profile configuration
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/productdb
+    username: product
+    password: product
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Ensure schema managed only by Flyway
+    baseline-on-migrate: true
+    enabled: true
+server:
+  port: 8080
+logging:
+  level:
+    org.hibernate.SQL: warn
+
