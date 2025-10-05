@@ -377,16 +377,16 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ✅ ~~Step 1: Create core package directories (config, domain, repository, service, dto, web)~~
 - ✅ ~~Step 2: Add dependencies (JPA, Validation, Flyway, Postgres, Actuator, Testcontainers, H2 test)~~
 - ✅ ~~Step 3: Configuration files (application.yaml, application-local.yaml, application-prod.yaml) & removed application.properties~~
+- ✅ ~~Step 4: Product entity (UUID id, sku, name, description, price, currency, status enum, audit fields) + ProductStatus enum~~
+- ✅ ~~Step 5: Flyway V1 migration (product table + unique constraints + performance indexes)~~
+- ✅ ~~Step 6: ProductRepository (JpaRepository with findBySku, existsBySku, search methods)~~
+- ✅ Step 7: ProductService implementation (interface + impl with business logic, SKU uniqueness, @Transactional, custom exceptions, temporary CommandLineRunner)
 
 ### Deferred / Optional (Not Required Yet)
-- (deferred) Exception package (will be created when first custom exception class is added in Step 10)
+- (deferred) Exception package (created as part of Step 7 with ProductNotFoundException and DuplicateSkuException)
 - (deferred) Util package (create only if a genuine cross-cutting helper emerges)
 
 ### Upcoming (Open)
-- ⏳ Step 4: Implement Product entity (UUID id, fields, enum status, audit fields)
-- ⏳ Step 5: Flyway V1 migration (create product table + indexes)
-- ⏳ Step 6: ProductRepository (findBySku, pageable search)
-- ⏳ Step 7: ProductService (business logic + SKU uniqueness)
 - ⏳ Step 8: DTO records + mapper
 - ⏳ Step 9: Validation annotations + custom response for validation errors
 - ⏳ Step 10: Global exception handling (@ControllerAdvice + custom exceptions)
@@ -399,14 +399,3 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ⏳ Step 18: Manual AWS CLI deployment validation (after Docker image ready)
 - ⏳ Step 19: GitLab CI pipeline (.gitlab-ci.yml) with verify/docker/deploy stages
 - ⏳ Step 20: ECR repository setup & CI variable config
-- ⏳ Step 21: Image tagging strategy implementation
-- ⏳ Step 22: Scripted ECS service update (force new deployment)
-- ⏳ Step 23: Secrets & config externalization (stub for Phase 1; full in later phases)
-- ⏳ Step 24: Logging configuration refinement (pattern with correlationId)
-- ⏳ Step 25: README rewrite (developer onboarding)
-- ⏳ Step 26: Phase 1 verification checklist completion & tagging (v0.1.0 / phase1-complete)
-
-### Notes
-- Strike-through will be applied as each task is completed; keep ordering consistent with Step list above.
-- Deferred items intentionally omitted until needed to avoid clutter.
-- Any new TODO emerging during implementation will be appended here.

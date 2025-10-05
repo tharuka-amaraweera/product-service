@@ -8,11 +8,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate  # Ensure schema managed only by Flyway
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: true
+  flyway:
     baseline-on-migrate: true
-    enabled: true
+    locations: classpath:db/migration
 server:
-  port: 8080
+  port: 8081  # Changed from 8080 to avoid port conflicts
 logging:
   level:
     org.hibernate.SQL: warn
-
