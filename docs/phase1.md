@@ -122,7 +122,7 @@ Each step lists: Goal / Actions / Notes.
 
 ### Step 8: DTOs & Mapping
 - Goal: Decouple API contract.
-- Actions: Records: `CreateProductRequest`, `UpdateProductRequest`, `ProductResponse`.
+- Actions: Records: `CreateProductRequest`, `UpdateProductRequest`, `ProductResponse` (already created); introduce dedicated mapper class to remove inline mapping logic from service.
 - Notes: Use manual mapper class for clarity.
 
 ### Step 9: Validation
@@ -380,14 +380,14 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ✅ ~~Step 4: Product entity (UUID id, sku, name, description, price, currency, status enum, audit fields) + ProductStatus enum~~
 - ✅ ~~Step 5: Flyway V1 migration (product table + unique constraints + performance indexes)~~
 - ✅ ~~Step 6: ProductRepository (JpaRepository with findBySku, existsBySku, search methods)~~
-- ✅ Step 7: ProductService implementation (interface + impl with business logic, SKU uniqueness, @Transactional, custom exceptions, temporary CommandLineRunner)
+- ✅ ~~Step 7: ProductService implementation (interface + impl with business logic, SKU uniqueness, @Transactional, custom exceptions, temporary CommandLineRunner)~~
+- ✅ ~~Step 8: DTOs & mapping extraction (ProductMapper introduced, service refactored)~~
 
 ### Deferred / Optional (Not Required Yet)
 - (deferred) Exception package (created as part of Step 7 with ProductNotFoundException and DuplicateSkuException)
 - (deferred) Util package (create only if a genuine cross-cutting helper emerges)
 
 ### Upcoming (Open)
-- ⏳ Step 8: DTO records + mapper
 - ⏳ Step 9: Validation annotations + custom response for validation errors
 - ⏳ Step 10: Global exception handling (@ControllerAdvice + custom exceptions)
 - ⏳ Step 11: REST controller endpoints (CRUD + search)
@@ -399,3 +399,69 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ⏳ Step 18: Manual AWS CLI deployment validation (after Docker image ready)
 - ⏳ Step 19: GitLab CI pipeline (.gitlab-ci.yml) with verify/docker/deploy stages
 - ⏳ Step 20: ECR repository setup & CI variable config
+
+### Common Approach We Follow (Step Workflow – Read This First if Joining Mid-Conversation)
+This project follows a strict, repeatable workflow for every Step listed in Section 5. Any contributor (human or AI) re-entering later must resume using this exact pattern to avoid scope drift and unintended changes.
+
+Summary Lifecycle per Step:
+1. Step Announcement
+   - Provide: Step number + title (exactly as in Section 5), purpose, why now (dependency on earlier steps), high‑level scope, list of candidate files to touch, explicit NON-goals.
+   - No code changes yet.
+2. Scope Approval (Gate 1)
+   - Wait for explicit approval (e.g., “approve step N scope”). If not approved, refine and resend.
+3. Detailed Change Plan
+   - Provide ordered bullet list of concrete edits (create file X, modify class Y: add method Z, etc.). Keep atomic. Still no code.
+4. Plan Approval (Gate 2)
+   - Wait for explicit approval (e.g., “proceed with implementation of step N”). Only then implement.
+5. Implementation
+   - Apply ONLY approved changes. Add brief inline comments where clarity helps (avoid noise comments). Do not opportunistically refactor unrelated code.
+6. Verification Instructions
+   - Supply exact commands & checks (build, run profile, curl endpoints, DB inspection, expected logs). Mention rollback strategy if something fails.
+7. User Verification & Feedback Loop
+   - If user reports issues: diagnose, propose minimal fix plan, await approval, implement fix, re-issue verification steps.
+   - If OK: user confirms completion.
+8. Documentation Update
+   - Mark the step completed here (add ✅ and strikethrough if not already) and adjust Upcoming / Deferred lists. Add any truly new follow-up as TODO (not stealth changes).
+9. Advance
+   - Begin next step by returning to (1).
+
+Re-Entry Protocol (For New Session / Assistant):
+- Read: Section 5 (for step definitions) + this Common Approach + the Completed/Upcoming lists.
+- Identify: The highest numbered step marked completed; select the next open step from Upcoming.
+- Resume: Start at Step Announcement (1) for that step.
+- Never skip gates or silently modify prior steps without explicit request.
+
+Guardrails:
+- No editing phase1.md except when: (a) recording a just‑validated step, (b) updating TODOs explicitly requested, or (c) user asks for doc change.
+- Any idea outside current step becomes a Deferred TODO unless explicitly pulled in.
+- Step numbers must always align with Section 5; renumbering requires explicit user approval + documented rationale.
+- If ambiguity arises, pause and request clarification before acting.
+
+Failure Recovery:
+- If conversation context lost: apply Re-Entry Protocol.
+- If partial implementation detected (code changed but step not marked ✅): produce an audit summary (what changed vs plan), request confirmation, then either (a) finalize & mark complete or (b) rollback/adjust per user direction.
+
+Definition of Done per Step:
+- All planned edits applied.
+- Build succeeds (`./mvnw clean verify`).
+- Application starts (for runtime-impacting steps) with no new errors.
+- Verification steps executed or clearly executable by user.
+- Section 17 updated.
+
+Terminology:
+- “Scope” = high-level intention (WHAT & WHY).
+- “Detailed Plan” = ordered actionable changes (HOW).
+- “Implementation” = actual file edits.
+- “Verification” = reproducible evidence the change works.
+
+Example (Compressed) Flow for Step 8:
+- (1) Announce Step 8 scope (mapper extraction, no controller yet).
+- (2) Await approval.
+- (3) Provide plan: create ProductMapper, refactor service, remove inline map method, adjust imports.
+- (4) Await approval.
+- (5) Implement.
+- (6) Provide verification: run build, start app, confirm logs, optional manual create call later after controller added.
+- (7) User confirms.
+- (8) Mark step complete here.
+
+All participants must follow this to keep the audit trail clean and predictable.

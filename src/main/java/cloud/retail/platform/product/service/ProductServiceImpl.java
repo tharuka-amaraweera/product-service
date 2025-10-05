@@ -6,6 +6,7 @@ import cloud.retail.platform.product.dto.ProductResponse;
 import cloud.retail.platform.product.dto.UpdateProductRequest;
 import cloud.retail.platform.product.exception.DuplicateSkuException;
 import cloud.retail.platform.product.exception.ProductNotFoundException;
+import cloud.retail.platform.product.mapper.ProductMapper; // Step 8: new mapper import
 import cloud.retail.platform.product.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,16 +18,19 @@ import java.util.UUID;
 
 /**
  * Implementation of ProductService providing business logic for product operations.
- * Handles SKU uniqueness validation, entity-DTO mapping, and transaction management.
+ * Handles SKU uniqueness validation, transaction management, and delegates mapping to ProductMapper (Step 8).
  */
 @Service
 @Transactional(readOnly = true) // Default to read-only, override for write operations
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductMapper productMapper; // Step 8: injected mapper
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    // Step 8: constructor updated to include ProductMapper
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper) {
         this.productRepository = productRepository;
+        this.productMapper = productMapper;
     }
 
     @Override
@@ -37,34 +41,24 @@ public class ProductServiceImpl implements ProductService {
             throw DuplicateSkuException.forCreate(request.sku());
         }
 
-        // Create and save new product entity
-        Product product = new Product();
-        product.setSku(request.sku());
-        product.setName(request.name());
-        product.setDescription(request.description());
-        product.setPrice(request.price());
-        product.setCurrency(request.currency());
-        product.setStatus(request.status());
-
+        // Step 8: Use mapper to create new entity from request
+        Product product = productMapper.toEntity(request);
         Product savedProduct = productRepository.save(product);
-
-        return mapToResponse(savedProduct);
+        return productMapper.toResponse(savedProduct); // Step 8: delegate mapping
     }
 
     @Override
     public ProductResponse getById(UUID id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> ProductNotFoundException.byId(id));
-
-        return mapToResponse(product);
+        return productMapper.toResponse(product); // Step 8: delegate mapping
     }
 
     @Override
     public ProductResponse getBySku(String sku) {
         Product product = productRepository.findBySku(sku)
                 .orElseThrow(() -> ProductNotFoundException.bySku(sku));
-
-        return mapToResponse(product);
+        return productMapper.toResponse(product); // Step 8: delegate mapping
     }
 
     @Override
@@ -80,7 +74,8 @@ public class ProductServiceImpl implements ProductService {
             products = productRepository.findAll(pageable);
         }
 
-        return products.map(this::mapToResponse);
+        // Step 8: map each entity via mapper
+        return products.map(productMapper::toResponse);
     }
 
     @Override
@@ -95,17 +90,10 @@ public class ProductServiceImpl implements ProductService {
             throw DuplicateSkuException.forUpdate(request.sku(), id);
         }
 
-        // Update mutable fields
-        existingProduct.setSku(request.sku());
-        existingProduct.setName(request.name());
-        existingProduct.setDescription(request.description());
-        existingProduct.setPrice(request.price());
-        existingProduct.setCurrency(request.currency());
-        existingProduct.setStatus(request.status());
-
+        // Step 8: apply update via mapper (mutates managed entity)
+        productMapper.applyUpdate(existingProduct, request);
         Product savedProduct = productRepository.save(existingProduct);
-
-        return mapToResponse(savedProduct);
+        return productMapper.toResponse(savedProduct); // Step 8: delegate mapping
     }
 
     @Override
@@ -114,26 +102,9 @@ public class ProductServiceImpl implements ProductService {
         if (!productRepository.existsById(id)) {
             throw ProductNotFoundException.byId(id);
         }
-
         // Hard delete in Phase 1 (could be soft delete in future phases)
         productRepository.deleteById(id);
     }
 
-    /**
-     * Maps Product entity to ProductResponse DTO.
-     * Temporary manual mapping - will be replaced with dedicated mapper in Step 8.
-     */
-    private ProductResponse mapToResponse(Product product) {
-        return new ProductResponse(
-                product.getId(),
-                product.getSku(),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice(),
-                product.getCurrency(),
-                product.getStatus(),
-                product.getCreatedAt(),
-                product.getUpdatedAt()
-        );
-    }
+    // Step 8: Removed private mapToResponse method; mapping now centralized in ProductMapper
 }
