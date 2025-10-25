@@ -1,5 +1,6 @@
 -- Step 5: Flyway V1 migration - Create product table with constraints and indexes
 -- This schema matches the Product JPA entity created in Step 4
+-- Note: Using TIMESTAMP instead of TIMESTAMPTZ for H2 test compatibility (will revisit in Step 16 with Testcontainers)
 
 CREATE TABLE product (
     id UUID PRIMARY KEY,
@@ -10,8 +11,8 @@ CREATE TABLE product (
     currency VARCHAR(3) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
     version BIGINT NOT NULL DEFAULT 0, -- optimistic locking version column (added after local reset)
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP
 );
 
 -- Named unique constraint for SKU (matches JPA @UniqueConstraint)

@@ -382,20 +382,23 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ✅ ~~Step 6: ProductRepository (JpaRepository with findBySku, existsBySku, search methods)~~
 - ✅ ~~Step 7: ProductService implementation (interface + impl with business logic, SKU uniqueness, @Transactional, custom exceptions, temporary CommandLineRunner)~~
 - ✅ ~~Step 8: DTOs & mapping extraction (ProductMapper introduced, service refactored)~~
+- ✅ ~~Step 9: Validation annotations added to Create/Update DTOs + defensive mapper defaults~~
+- ✅ ~~Step 10: Global exception handler (GlobalExceptionHandler with structured ErrorResponse, logging at appropriate levels, correlation ID ready)~~
+- ✅ ~~Step 11: REST controller endpoints (CRUD + search)~~
+- ✅ ~~Step 12: Correlation ID logging filter (MDC) + log pattern update~~
 
 ### Deferred / Optional (Not Required Yet)
 - (deferred) Exception package (created as part of Step 7 with ProductNotFoundException and DuplicateSkuException)
 - (deferred) Util package (create only if a genuine cross-cutting helper emerges)
 
+### Technical Debt / Future Improvements
+- ⚠️ **Migration timestamp compatibility**: V1 migration currently uses `TIMESTAMP` instead of `TIMESTAMPTZ` for H2 test compatibility. Once Step 16 (Testcontainers integration) is complete, revisit migration to use PostgreSQL-specific `TIMESTAMPTZ` for proper timezone handling in production. H2 tests will then run against real PostgreSQL container.
+
 ### Upcoming (Open)
-- ⏳ Step 9: Validation annotations + custom response for validation errors
-- ⏳ Step 10: Global exception handling (@ControllerAdvice + custom exceptions)
-- ⏳ Step 11: REST controller endpoints (CRUD + search)
-- ⏳ Step 12: Correlation ID logging filter (MDC)
 - ⏳ Step 13: Actuator exposure (health, info, metrics) & build info
 - ⏳ Step 14: Multi-stage Dockerfile
 - ⏳ Step 15: docker-compose (temporary local stack)
-- ⏳ Step 16: Tests (unit + Testcontainers integration)
+- ⏳ Step 16: Tests (unit + Testcontainers integration) - **Will address TIMESTAMPTZ issue here**
 - ⏳ Step 18: Manual AWS CLI deployment validation (after Docker image ready)
 - ⏳ Step 19: GitLab CI pipeline (.gitlab-ci.yml) with verify/docker/deploy stages
 - ⏳ Step 20: ECR repository setup & CI variable config

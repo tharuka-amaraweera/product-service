@@ -1,6 +1,7 @@
 package cloud.retail.platform.product.mapper;
 
 import cloud.retail.platform.product.domain.Product;
+import cloud.retail.platform.product.domain.ProductStatus;
 import cloud.retail.platform.product.dto.CreateProductRequest;
 import cloud.retail.platform.product.dto.ProductResponse;
 import cloud.retail.platform.product.dto.UpdateProductRequest;
@@ -28,7 +29,8 @@ public class ProductMapper {
         p.setDescription(request.description());
         p.setPrice(request.price());
         p.setCurrency(request.currency());
-        p.setStatus(request.status());
+        // Step 9: defensive default if status unexpectedly null after validation layer
+        p.setStatus(request.status() != null ? request.status() : ProductStatus.ACTIVE);
         return p;
     }
 
@@ -42,7 +44,8 @@ public class ProductMapper {
         target.setDescription(request.description());
         target.setPrice(request.price());
         target.setCurrency(request.currency());
-        target.setStatus(request.status());
+        // Step 9: defensive default
+        target.setStatus(request.status() != null ? request.status() : ProductStatus.ACTIVE);
     }
 
     /**
@@ -62,4 +65,3 @@ public class ProductMapper {
         );
     }
 }
-
