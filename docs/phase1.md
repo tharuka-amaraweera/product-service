@@ -387,6 +387,8 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ✅ ~~Step 11: REST controller endpoints (CRUD + search)~~
 - ✅ ~~Step 12: Correlation ID logging filter (MDC) + log pattern update~~
 - ✅ ~~Step 13: Actuator exposure (health/info/metrics locally; prod exposes health only) + build-info~~
+- ✅ ~~Step 14: Multi-stage Dockerfile (builder uses Maven Wrapper; runtime non-root JRE; OCI labels)~~
+- ✅ ~~Step 15: docker-compose local stack (.env overrides supported; Postgres 16-alpine with healthcheck; shared network; app on port 8081)~~
 
 ### Deferred / Optional (Not Required Yet)
 - (deferred) Exception package (created as part of Step 7 with ProductNotFoundException and DuplicateSkuException)
@@ -396,8 +398,6 @@ Legend: ✅ = done, ⏳ = in progress/planned, ❌ = blocked/decision pending, (
 - ⚠️ **Migration timestamp compatibility**: V1 migration currently uses `TIMESTAMP` instead of `TIMESTAMPTZ` for H2 test compatibility. Once Step 16 (Testcontainers integration) is complete, revisit migration to use PostgreSQL-specific `TIMESTAMPTZ` for proper timezone handling in production. H2 tests will then run against real PostgreSQL container.
 
 ### Upcoming (Open)
-- ⏳ Step 14: Multi-stage Dockerfile
-- ⏳ Step 15: docker-compose (temporary local stack)
 - ⏳ Step 16: Tests (unit + Testcontainers integration) - **Will address TIMESTAMPTZ issue here**
 - ⏳ Step 18: Manual AWS CLI deployment validation (after Docker image ready)
 - ⏳ Step 19: GitLab CI pipeline (.gitlab-ci.yml) with verify/docker/deploy stages

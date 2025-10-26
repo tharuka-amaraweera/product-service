@@ -2,3 +2,5 @@
 target
 docs/temp.md
 temp
+# Local environment overrides for docker-compose
+.env

@@ -1,0 +1,20 @@
+# Docker build context ignore rules
+# Keep .mvn and mvnw because Dockerfile uses the Maven Wrapper
+
+# Build outputs
+/target/
+
+# VCS and IDE
+.git
+.gitignore
+.idea/
+.vscode/
+*.iml
+
+# OS/files
+.DS_Store
+
+# Misc
+/node_modules/
+/temp/
+

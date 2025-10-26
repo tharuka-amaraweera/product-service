@@ -42,6 +42,32 @@ Use the built-in continuous integration in GitLab.
 - [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
 - [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
+## Build and Run (Docker)
+
+Prerequisites: Docker, a local PostgreSQL at localhost:5432 with DB productdb and user/password product.
+
+- Build jar (optional, the Dockerfile uses Maven Wrapper too):
+  - ./mvnw -DskipTests package
+- Build image:
+  - docker build \
+    --build-arg VCS_REF=$(git rev-parse --short HEAD 2>/dev/null || echo unknown) \
+    --build-arg BUILD_DATE=$(date -u +%FT%TZ 2>/dev/null || echo unknown) \
+    -t product-service:dev .
+- Run container (uses local profile on port 8081 and connects to host Postgres):
+  - docker run --rm -p 8081:8081 \
+    -e SPRING_PROFILES_ACTIVE=local \
+    -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/productdb \
+    -e SPRING_DATASOURCE_USERNAME=product \
+    -e SPRING_DATASOURCE_PASSWORD=product \
+    --name product-service product-service:dev
+- Verify:
+  - curl http://localhost:8081/actuator/health  → {"status":"UP"}
+  - curl http://localhost:8081/api/products  → 200 (empty page on first run)
+
+Notes:
+- The image runs as a non-root user and includes minimal JRE.
+- For Linux hosts, replace host.docker.internal with the host IP (e.g., 172.17.0.1).
+
 ***
 
 # Editing this README

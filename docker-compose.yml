@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: product-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-productdb}
+      POSTGRES_USER: ${DB_USER:-product}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-product}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-product} -d ${DB_NAME:-productdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - platform-net
+    # For local dev only. Remove this mapping if you don't need external access to Postgres.
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+  product-service:
+    build: .
+    image: product-service:dev
+    container_name: product-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-productdb}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-product}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-product}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75.0 -XX:+UseG1GC -Djava.security.egd=file:/dev/./urandom}
+    ports:
+      - "${APP_PORT:-8081}:8081"
+    networks:
+      - platform-net
+
+volumes:
+  pgdata:
+
+networks:
+  platform-net:
+    driver: bridge
+
