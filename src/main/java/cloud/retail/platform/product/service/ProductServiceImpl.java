@@ -17,6 +17,8 @@ import org.springframework.util.StringUtils;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Implementation of ProductService providing business logic for product operations.
@@ -120,6 +122,13 @@ public class ProductServiceImpl implements ProductService {
         // Hard delete in Phase 1 (could be soft delete in future phases)
         productRepository.deleteById(id);
         log.debug("service:delete completed id={}", id);
+    }
+
+    @Override
+    public List<ProductResponse> getAll() {
+        log.debug("service:getAll");
+        List<Product> products = productRepository.findAll();
+        return products.stream().map(productMapper::toResponse).collect(Collectors.toList());
     }
 
     // Step 8: Removed private mapToResponse method; mapping now centralized in ProductMapper

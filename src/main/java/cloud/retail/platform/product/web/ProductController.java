@@ -18,6 +18,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.UUID;
+import java.util.List;
 
 /**
  * Step 11: REST Controller exposing CRUD + search endpoints for Product.
@@ -49,7 +50,7 @@ public class ProductController {
         return ResponseEntity.created(location).body(created);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ProductResponse getProductById(@PathVariable UUID id) {
         log.debug("getProductById id={}", id);
         return productService.getById(id);
@@ -84,6 +85,12 @@ public class ProductController {
         log.debug("deleteProduct id={}", id);
         productService.delete(id);
         log.info("product deleted id={}", id);
+    }
+
+    @GetMapping("/all")
+    public List<ProductResponse> getAllProducts() {
+        log.debug("getAllProducts");
+        return productService.getAll();
     }
 
     // Clamp requested page size to MAX_PAGE_SIZE to prevent excessive responses.

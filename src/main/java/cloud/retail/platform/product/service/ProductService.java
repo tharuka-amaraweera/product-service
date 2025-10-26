@@ -3,10 +3,13 @@ package cloud.retail.platform.product.service;
 import cloud.retail.platform.product.dto.CreateProductRequest;
 import cloud.retail.platform.product.dto.ProductResponse;
 import cloud.retail.platform.product.dto.UpdateProductRequest;
+import cloud.retail.platform.product.exception.DuplicateSkuException;
+import cloud.retail.platform.product.exception.ProductNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.UUID;
+import java.util.List;
 
 /**
  * Service interface for Product operations.
@@ -70,4 +73,12 @@ public interface ProductService {
      * @throws ProductNotFoundException if product not found
      */
     void delete(UUID id);
+
+    /**
+     * Retrieves all products without pagination.
+     * Intended for administrative or small datasets; prefer paginated search for large datasets.
+     *
+     * @return list of all products
+     */
+    List<ProductResponse> getAll();
 }
